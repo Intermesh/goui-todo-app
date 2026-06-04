@@ -1,17 +1,4 @@
-import {
-	btn,
-	checkboxcolumn,
-	column,
-	comp,
-	h2,
-	mstbar,
-	root,
-	searchbtn,
-	Store,
-	table,
-	tbar,
-	Window
-} from "@intermesh/goui";
+import {btn, checkboxcolumn, column, comp, mstbar, root, searchbtn, Store, table, tbar, Window} from "@intermesh/goui";
 
 /**
  * Our Todo model
@@ -48,7 +35,7 @@ const memoryDb = [
 	}
 ];
 
-store.loadData(memoryDb)
+store.loadData(memoryDb);
 
 // Create our table to display and edit the todo's
 const todoTbl = table({
@@ -88,7 +75,7 @@ const todoTbl = table({
 
 		// Users can edit the todo by double clicking. We attach a listener for the rowdblclick event
 		rowdblclick: async ({storeIndex})=> {
-			const r = store.get(storeIndex)!, newTitle = await Window.prompt("Edit todo", "Title", r.title);
+			const r = store.get(storeIndex)!, newTitle = await Window.prompt({title: "Edit todo", inputLabel: "Title", defaultValue: r.title});
 
 			if(newTitle) {
 				r.title = newTitle;
@@ -101,54 +88,49 @@ const todoTbl = table({
 
 root.items.add(
 
-	comp({width: 600, cls: "vbox"},
+	tbar({},
+		"->",
+		searchbtn(),
 
-		h2("GOUI Todo's"),
+		btn({
+			icon: "add",
+			cls: "filled primary",
+			handler: async () => {
+				const title = await Window.prompt({title: "New todo", inputLabel: "Title"});
 
-		tbar({},
+				if(title) {
+					store.add({
+						title: title,
+						completed: false
+					})
+				}
+			}
+		}),
+
+		// The multiselecttoolbar appears when you select multiple rows
+		mstbar({
+			table: todoTbl
+		},
 			"->",
-			searchbtn(),
 			btn({
-				icon: "add",
-				cls: "filled primary",
-				handler: async () => {
-					const title = await Window.prompt("New todo", "Title");
-
-					if(title) {
-						store.add({
-							title: title,
-							completed: false
-						})
+				icon: "delete",
+				handler: async (btn) => {
+					if(await Window.confirm("Are you sure you want to delete the selected rows")) {
+						const selectedIndexes = todoTbl.rowSelection!.getSelected().map(s => s.storeIndex).sort().reverse();
+						todoTbl.rowSelection!.clear();
+						selectedIndexes.forEach(i => {
+							todoTbl.store.removeAt(i);
+						});
 					}
 				}
-			}),
-
-			// The multiselecttoolbar appears when you select multiple rows
-			mstbar({
-				table: todoTbl
-			},
-				"->",
-				btn({
-					icon: "delete",
-					handler: async (btn) => {
-						if(await Window.confirm("Are you sure you want to delete the selected rows")) {
-							const selectedIndexes = todoTbl.rowSelection!.getSelected().map(s => s.storeIndex).sort().reverse();
-							todoTbl.rowSelection!.clear();
-							selectedIndexes.forEach(i => {
-								todoTbl.store.removeAt(i);
-							});
-						}
-					}
-				})
-			)
-		),
-
-		// put a scrolling container around the table for resizing the columns
-		comp({cls: "fit scroll"},
-			todoTbl
+			})
 		)
-	)
+	),
 
+	// put a scrolling container around the table for resizing the columns
+	comp({cls: "fit scroll"},
+		todoTbl
+	)
 );
 
 
