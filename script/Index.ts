@@ -39,7 +39,7 @@ store.loadData(memoryDb);
 
 // Create our table to display and edit the todo's
 const todoTbl = table({
-	fitParent: true,
+	fit: true,
 	columns: [
 		checkboxcolumn({
 			sticky: true,

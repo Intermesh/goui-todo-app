@@ -4,7 +4,7 @@
     "concurrently": "latest",
     "esbuild": "latest",
     "sass": "latest",
-    "typescript": "latest"
+    "typescript": "5.9.*"
   },
   "scripts": {
     "start": "concurrently --kill-others \"npm run start:serve\"  \"npm run start:sass\"",
@@ -14,9 +14,15 @@
     "build": "npm run build:clean && npm run build:sass && npm run build:ts",
     "build:clean": "rm -rf ./dist/*",
     "build:sass": "npx sass --style=compressed ./style:./dist",
-    "build:ts": "npx esbuild ./script/Index.ts --minify --bundle --format=esm --target=esnext --legal-comments=none --outdir=dist"
+    "build:ts": "npx esbuild ./script/Index.ts --minify --bundle --format=esm --target=esnext --legal-comments=none --outdir=dist",
+
+    "test": "npx tsc --noemit"
   },
   "dependencies": {
     "@intermesh/goui": "latest"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@parcel/watcher@2.6.0": true
   }
 }
